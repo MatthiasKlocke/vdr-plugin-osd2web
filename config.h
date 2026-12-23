@@ -57,7 +57,7 @@ struct cOsd2WebConfig : public cConfigBase
       int startBrowser;
       char* browserDisplay;
       char* tvIp;
-      bool mainmenuVisible;
+      int mainmenuVisible;
 
       char* diaPath;
       char* diaPathCurrent;

@@ -224,6 +224,48 @@ void cMenuDiaSetup::Store()
 
 //***************************************************************************
 //***************************************************************************
+// Plugin Setup Menu
+//***************************************************************************
+
+class cMenuSetupOsd2Web : public cMenuSetupPage
+{
+   public:
+
+      cMenuSetupOsd2Web(cPluginOsd2Web* aPlugin);
+
+   protected:
+
+      virtual void Store();
+
+   private:
+
+      cPluginOsd2Web* plugin;
+      int mainmenuVisible;
+};
+
+cMenuSetupOsd2Web::cMenuSetupOsd2Web(cPluginOsd2Web* aPlugin)
+   : cMenuSetupPage()
+{
+   plugin = aPlugin;
+   mainmenuVisible = config.mainmenuVisible;
+   SetMenuCategory(mcPluginSetup);
+
+   Add(new cMenuEditBoolItem(tr("Show main menu entry"), &mainmenuVisible));
+}
+
+void cMenuSetupOsd2Web::Store()
+{
+   config.mainmenuVisible = mainmenuVisible;
+   plugin->Store();
+}
+
+cMenuSetupPage* cPluginOsd2Web::SetupMenu()
+{
+   return new cMenuSetupOsd2Web(this);
+}
+
+//***************************************************************************
+//***************************************************************************
 // Plugin Main Menu
 //***************************************************************************
 

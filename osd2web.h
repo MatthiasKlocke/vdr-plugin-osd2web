@@ -83,7 +83,7 @@ class cPluginOsd2Web : public cPlugin
 
       const char* MainMenuEntry()    { return config.mainmenuVisible ? MAINMENUENTRY : 0; }
       cOsdObject* MainMenuAction()   { return new cOsd2webMenu(MAINMENUENTRY, this); }
-      cMenuSetupPage* SetupMenu()    { return 0; }
+      cMenuSetupPage* SetupMenu();
       bool SetupParse(const char* Name, const char* Value);
 
    private:

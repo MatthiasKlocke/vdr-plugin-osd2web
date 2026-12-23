@@ -39,6 +39,9 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+msgid "Show main menu entry"
+msgstr "Hauptmenüeintrag anzeigen"
+
 msgid "Select Dia Path"
 msgstr ""
 
