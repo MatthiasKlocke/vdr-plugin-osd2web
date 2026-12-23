@@ -184,6 +184,7 @@ void cPluginOsd2Web::Stop()
 void cPluginOsd2Web::Store()
 {
    SetupStore("LogLevel", config.loglevelString);
+   SetupStore("MainmenuVisible", config.mainmenuVisible);
    SetupStore("DiaPathCurrent", config.diaPathCurrent);
    SetupStore("DiaCycle", config.diaCycleTime);
    SetupStore("DiaRandom", config.diaRandom);
@@ -197,6 +198,8 @@ bool cPluginOsd2Web::SetupParse(const char* name, const char* value)
 {
    if (!strcasecmp(name, "LogLevel"))
       config.setLogLevel(value);
+   else if (!strcasecmp(name, "MainmenuVisible"))
+      config.mainmenuVisible = atoi(value) ? yes : no;
    else if (!strcasecmp(name, "DiaPathCurrent"))
       config.setDiaPathCurrent(value);
    else if (!strcasecmp(name, "DiaCycle"))

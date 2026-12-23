@@ -45,6 +45,7 @@ osd2web (0.0.3-GITf19cff5) - osd2web plugin
 setup.conf:
 
 osd2web.LogLevel = 1   (0-4, default 1)
+osd2web.MainmenuVisible = 1   (0/1, default 1, auch im Plugin-Setup einstellbar: "Hauptmenüeintrag anzeigen")
 
 Verwendung:
 
