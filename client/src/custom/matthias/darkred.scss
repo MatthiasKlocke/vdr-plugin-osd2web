@@ -1,0 +1,157 @@
+@import "plain.scss";
+
+body {
+    background-color: black;
+}
+
+#Actual {
+}
+
+.list-group-item.active {
+   border-color: black;
+}
+
+// container
+
+.statusbar {
+    background-image: linear-gradient(#220000, #660000);
+    color: white;
+}
+
+.channel {
+    background-image: linear-gradient(#660000, #220000); 
+    color: white;
+}
+
+.event {
+    background: linear-gradient(to bottom right, black, #333333);
+}
+
+.eventsep  {
+    border-color: #660000;
+}
+
+.replay {
+    background: linear-gradient(to bottom right, black, #333333);
+}
+
+.replay-control {
+    background-color: #80808c;
+}
+
+.replay-btn {
+   color: white;
+}
+
+.replay-btn-act {
+    color: orange !important;
+}
+
+.replay .replaytitlerow { 
+    background-image: linear-gradient(#660000, #220000);
+}
+
+// text elemente
+
+.subtitletxt {
+    color: orange;
+}
+
+.chtxt {
+    color: white;
+}
+
+.titletime {
+    color: white;
+}
+
+.titletxt {
+    color: white;
+}
+
+.durationtxt  {
+    color: white;
+}
+
+.htxt {
+    color: #660000;
+}
+
+.desctxt {
+    color: white;
+}
+
+.progress {
+    background-color: #80808C;
+}
+
+.progress-bar {
+    background-color: orange;
+}
+
+// recording list
+
+.recording  {
+    background: linear-gradient(to bottom right, #660000, #000);
+    // background: linear-gradient(to bottom right, #000, #5e9fa4);
+}
+
+.rltmtxt {  // recording list time text
+    color: #80808C;
+}
+
+// timer list
+
+.timer {
+    background: linear-gradient(to bottom right, black, #696969);
+    color: #b2aec3 !important;
+}
+
+.timeron {
+    background: linear-gradient(to bottom right, #ed0d0d, #000);
+    color: white !important;
+}
+
+.tmtxt {
+    color: white; // #0d26e0; // white;
+}
+
+.tltmtxt {  // timer time text
+    color: #fad600; // #b2aec3;
+}
+
+.tltmch {  // channel name
+    color: white; // #b2aec3;
+}
+
+.tlvdrtxt{  // timer vdr name text
+    color: #fad600;
+    float: right;
+}
+
+.customdata  {
+    background: linear-gradient(to bottom right, black, #375c8c);
+    color: white !important;
+}
+
+// menu
+
+.textmenu {
+    background: linear-gradient(to bottom right, black, #696969);
+    color: #f2f1f3;
+}
+
+.textmenu-current .menurow {
+    background: #660000;
+    color: white;
+}
+
+.menutitle {
+   background-image: linear-gradient(#660000, #220000);
+   color: white;
+}
+
+.customfiletxt {
+   color: white;
+}
+
