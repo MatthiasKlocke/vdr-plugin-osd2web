@@ -533,6 +533,14 @@ void cUpdate::updateReplay(int force, long client)
             addToJson(oEvent, "title", activeReplayName.c_str());
 
          addToJson(oRecording, "event", oEvent);
+
+         // the skins (Actual.vue) take over a replay only if it has an 'info'
+         //  -> an empty channel, so no channel card or logo is shown
+
+         json_t* oInfo = json_object();
+         addToJson(oInfo, "channelid", "");
+         addToJson(oInfo, "channelname", "");
+         addToJson(oRecording, "info", oInfo);
       }
    }
 
