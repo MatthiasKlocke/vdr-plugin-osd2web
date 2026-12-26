@@ -20,6 +20,7 @@
 #include "service.h"
 #include "config.h"
 #include "radio.h"
+#include "vaapivideo.h"
 
 const char* logPrefix = LOG_PREFIX;
 
@@ -130,6 +131,19 @@ bool cPluginOsd2Web::Service(const char* id, void* data)
          update->triggerTimerUpdate = yes;
 
       return true;
+   }
+
+   else if (strcmp(id, MEDIAPLAYER_EVENT_SERVICE) == 0)
+   {
+      // mediaplayer of vaapivideo: state, entry, kind or track changed
+
+      if (update)
+      {
+         update->triggerReplayUpdate = yes;
+         update->triggerReplayControlUpdate = yes;
+      }
+
+      return true;     // a broadcast (CallAllServices), the other plugins see it anyway
    }
 
    else if (strcmp(id, RADIO_TEXT_UPDATE) == 0)

@@ -96,6 +96,7 @@ cUpdate::cUpdate()
    haveActualEpg = no;
    activeControl = 0;
    activeControlFps = 1;
+   activeReplayIsRecording = no;
    activeReplayName = "";
    activeReplayFile = "";
    pingTime = 60;                      // timeout

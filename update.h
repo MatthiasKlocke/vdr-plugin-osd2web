@@ -208,6 +208,7 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       void updateRecordings();
       void updateReplayControl(int force = no);
       void updateReplay(int force = no, long client = 0);
+      void mediaplayer2Json(json_t* oRecording, json_t* oEvent, const struct MediaplayerServiceV1& mp);
       void updateDiaShow(int force = no);
       void updateSkinState();
       void updateCommands();
@@ -253,6 +254,7 @@ class cUpdate : public cStatus, cThread, public cOsdService, public cWebInterfac
       int haveActualEpg;
       const cControl* activeControl;
       int activeControlFps;
+      int activeReplayIsRecording;     // replay of a VDR recording (else e.g. a mediaplayer)
       std::string activeReplayName;
       std::string activeReplayFile;
 
