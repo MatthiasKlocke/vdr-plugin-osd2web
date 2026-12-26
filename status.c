@@ -20,6 +20,7 @@
 
 #include "update.h"
 #include "epg2vdr.h"
+#include "vaapivideo.h"
 
 //***************************************************************************
 // Osd Channel
@@ -117,6 +118,8 @@ void cUpdate::Replaying(const cControl* Control, const char* Name,
 {
    tell(3, "Replaying: Replay '%s', Name '%s', FileName '%s'",
         On ? "Start" : "Stop" , notNull(Name), FileName);
+
+   activeReplayIsRecording = no;
 
    if (!On || isEmpty(FileName))
    {
@@ -394,6 +397,84 @@ void cUpdate::updateRecordings()
 }
 
 //***************************************************************************
+// Mediaplayer To Json
+//   fill 'replay' and its 'event' for a playback of the vaapivideo mediaplayer
+//***************************************************************************
+
+static const char* mediaplayerKindName(uint32_t kind)
+{
+   switch (kind)
+   {
+      case MediaplayerServiceV1::kindVideo:   return "video";
+      case MediaplayerServiceV1::kindAudio:   return "audio";
+      case MediaplayerServiceV1::kindPicture: return "picture";
+      default:                                return "none";
+   }
+}
+
+void cUpdate::mediaplayer2Json(json_t* oRecording, json_t* oEvent, const MediaplayerServiceV1& mp)
+{
+   std::string title = !isEmpty(mp.title) ? mp.title : activeReplayName;
+   std::string shortText;
+   std::string description;
+
+   if (mp.kind == MediaplayerServiceV1::kindAudio)
+   {
+      if (!isEmpty(mp.album))
+         shortText = mp.album;
+      else if (!isEmpty(mp.artist))
+         shortText = mp.artist;
+   }
+   else if (mp.kind == MediaplayerServiceV1::kindVideo && mp.videoWidth && mp.videoHeight)
+   {
+      if (mp.videoRateMilliHz)
+         shortText = *cString::sprintf("%ux%u, %.5g fps", mp.videoWidth, mp.videoHeight, mp.videoRateMilliHz / 1000.0);
+      else
+         shortText = *cString::sprintf("%ux%u", mp.videoWidth, mp.videoHeight);
+   }
+
+   if (mp.entryCount > 1)
+      description = *cString::sprintf(tr("Entry %u of %u"), mp.entry, mp.entryCount);
+
+   addToJson(oRecording, "title", title.c_str());
+   addToJson(oRecording, "lengthinseconds", std::max(mp.durationMs, 0) / 1000);
+
+   addToJson(oEvent, "title", title.c_str());
+
+   if (!shortText.empty())
+      addToJson(oEvent, "shorttext", shortText.c_str());
+
+   if (!description.empty())
+      addToJson(oEvent, "description", description.c_str());
+
+   addToJson(oEvent, "duration", std::max(mp.durationMs, 0) / 1000);
+
+   // the raw data for skins which like to show more
+
+   json_t* oMediaplayer = json_object();
+
+   addToJson(oMediaplayer, "kind", mediaplayerKindName(mp.kind));
+   addToJson(oMediaplayer, "session", (int)mp.session);
+   addToJson(oMediaplayer, "state", (int)mp.state);
+   addToJson(oMediaplayer, "title", mp.title);
+   addToJson(oMediaplayer, "artist", mp.artist);
+   addToJson(oMediaplayer, "album", mp.album);
+   addToJson(oMediaplayer, "uri", mp.entryUri);
+   addToJson(oMediaplayer, "entry", (int)mp.entry);
+   addToJson(oMediaplayer, "entrycount", (int)mp.entryCount);
+   addToJson(oMediaplayer, "durationms", mp.durationMs);
+
+   if (mp.kind == MediaplayerServiceV1::kindVideo)
+   {
+      addToJson(oMediaplayer, "videowidth", (int)mp.videoWidth);
+      addToJson(oMediaplayer, "videoheight", (int)mp.videoHeight);
+      addToJson(oMediaplayer, "videoratemillihz", (int)mp.videoRateMilliHz);
+   }
+
+   addToJson(oRecording, "mediaplayer", oMediaplayer);
+}
+
+//***************************************************************************
 // Update Replay
 //***************************************************************************
 
@@ -427,6 +508,7 @@ void cUpdate::updateReplay(int force, long client)
 
       if (recording)
       {
+         activeReplayIsRecording = yes;
          activeControlFps = recording->Info() ? recording->Info()->FramesPerSecond() : 1;
 
          // only to one client (login of a FB) -> don't consume the cutting marks of the others
@@ -436,8 +518,21 @@ void cUpdate::updateReplay(int force, long client)
       }
       else
       {
+         // no VDR recording (e.g. the mediaplayer of an output plugin)
+         //  -> the skins need at least a 'event' with a title
+
+         json_t* oEvent = json_object();
+         MediaplayerServiceV1 mp;
+
          addToJson(oRecording, "name", activeReplayName.c_str());
          addToJson(oRecording, "filename", activeReplayFile.c_str());
+
+         if (getMediaplayerState(mp))
+            mediaplayer2Json(oRecording, oEvent, mp);
+         else
+            addToJson(oEvent, "title", activeReplayName.c_str());
+
+         addToJson(oRecording, "event", oEvent);
       }
    }
 
@@ -486,7 +581,22 @@ void cUpdate::updateReplayControl(int force)
    cControl* control = (cControl*)activeControl;  // type cast only for vdr 2.2.0 needed :(
 
    control->GetReplayMode(play, forward, speed);
-   control->GetIndex(current, total);
+
+   MediaplayerServiceV1 mp;
+
+   if (!activeReplayIsRecording && getMediaplayerState(mp))
+   {
+      // the mediaplayer of vaapivideo counts in milliseconds, not in frames
+
+      current = mp.positionMs / 1000;
+      total = std::max(mp.durationMs, 0) / 1000;
+   }
+   else
+   {
+      control->GetIndex(current, total);
+      current /= activeControlFps;
+      total /= activeControlFps;
+   }
 
    // any changes ... except of 'current' position
 
@@ -503,8 +613,8 @@ void cUpdate::updateReplayControl(int force)
    addToJson(oControl, "play", play);
    addToJson(oControl, "speed", speed);
    addToJson(oControl, "forward", forward);
-   addToJson(oControl, "current", current / activeControlFps);
-   addToJson(oControl, "total", total / activeControlFps);
+   addToJson(oControl, "current", current);
+   addToJson(oControl, "total", total);
 
    pushOutMessage(oControl, "replaycontrol");
 }

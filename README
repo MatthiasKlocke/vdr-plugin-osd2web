@@ -47,6 +47,14 @@ setup.conf:
 osd2web.LogLevel = 1   (0-4, default 1)
 osd2web.MainmenuVisible = 1   (0/1, default 1, auch im Plugin-Setup einstellbar: "Hauptmenüeintrag anzeigen")
 
+Mediaplayer von vaapivideo:
+
+Spielt der Mediaplayer des Ausgabe-Plugins vaapivideo (ab Version 1.13.0) etwas ab, zeigt osd2web
+Titel, Album bzw. Videoformat, Position und Laenge an. Die Daten kommen ueber den Service
+"Mediaplayer-Control-v1.0" von vaapivideo, Aenderungen meldet "Mediaplayer-Event-v1.0".
+Im "replay" Objekt steht zusaetzlich "mediaplayer" mit den Rohdaten (kind, artist, album, uri, entry, ...)
+fuer eigene Skins.
+
 Verwendung:
 
 Wenn der VDR gestartet ist zugriff über den Browser:

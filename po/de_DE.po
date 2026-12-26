@@ -42,6 +42,9 @@ msgstr ""
 msgid "Show main menu entry"
 msgstr "Hauptmenüeintrag anzeigen"
 
+msgid "Entry %u of %u"
+msgstr "Eintrag %u von %u"
+
 msgid "Select Dia Path"
 msgstr ""
 
