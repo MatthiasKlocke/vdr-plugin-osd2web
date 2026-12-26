@@ -1,13 +1,13 @@
 <template>
   <div>
     <div class="replay card mt-1">
-      <div v-show="replay.event.title" style="height: 100%;">
+      <div v-show="ev.title" style="height: 100%;">
         <div class="card-body p-1" style="height: 100%;">
           <div class="eventtitlerow replaytitlerow flexrow">
             <svg v-if="isRecording" class="recindicator flexitem">
               <circle cx="15" cy="15" r="15" fill="#e30c0c"/>
             </svg>
-            <div class="titletxt flexitemgrow auto-h-scroll">&nbsp;Wiedergabe</div>            
+            <div class="titletxt flexitemgrow auto-h-scroll">&nbsp;{{isMediaplayer ? 'Mediaplayer' : 'Wiedergabe'}}</div>            
           </div>
           <div class="progress" v-show="progress">
             <div v-for="(mark, index) in replay.marks">
@@ -28,7 +28,7 @@
             <div v-if="replay.scraper2vdr" class="img-thumbnail replay-image-frame float-right">
               <img class="d-block epg-image" :src="replay.scraper2vdr.poster">
             </div>
-            <!--<div v-else="" :id="'evImages' + replay.event.eventid" class="img-fluid float-right img-thumbnail carousel slide" data-ride="carousel" data-interval="5000">
+            <!--<div v-else="" :id="'evImages' + ev.eventid" class="img-fluid float-right img-thumbnail carousel slide" data-ride="carousel" data-interval="5000">
               <div class="carousel-inner replay-image-frame" role="listbox">
                 <div v-for="(img, n) in replay.images" class="carousel-item" :class="{'active':n==0}">
                   <img class="d-block epg-image" :src="'/data/recordingimg?path=' + img" alt="">
@@ -36,20 +36,20 @@
               </div>
             </div>-->
             <div v-if="elapsed >= 0" class="titletime flexitem">{{remaining}}</div>
-            <div v-if="replay.event.title" class="titletxt flexitemgrow auto-h-scroll">{{replay.event.title}}</div>
+            <div v-if="ev.title" class="titletxt flexitemgrow auto-h-scroll">{{ev.title}}</div>
             <div v-if="elapsed > 0 && remaining != ''" class="durationtxt flexitem"><!--{{remaining}}/-->{{duration}}</div>
-            <div v-else-if="replay.event.duration > 0" class="durationtxt flexitem">{{duration}}</div>
+            <div v-else-if="ev.duration > 0" class="durationtxt flexitem">{{duration}}</div>
           </div>
           <div class="clearfix">
-            <div v-if="replay.event.epg2vdr">
-              <div v-if="replay.event.epg2vdr.episodepartname" class="card-text subtitletxt">{{replay.event.epg2vdr.episodepartname}}</div>
-              <div v-else="" class="card-text subtitletxt">{{replay.event.epg2vdr.shorttext}}</div>
+            <div v-if="ev.epg2vdr">
+              <div v-if="ev.epg2vdr.episodepartname" class="card-text subtitletxt">{{ev.epg2vdr.episodepartname}}</div>
+              <div v-else="" class="card-text subtitletxt">{{ev.epg2vdr.shorttext}}</div>
             </div>
             <div v-else="">
-              <div v-if="replay.event.shorttext" class="card-text subtitletxt">{{replay.event.shorttext}}</div>
+              <div v-if="ev.shorttext" class="card-text subtitletxt">{{ev.shorttext}}</div>
             </div>
-            <div class="card-text htxt">{{details1}}</div>
-            <div class="card-text htxt">{{details2}}</div>
+            <div class="card-text htxt">{{country_year}}</div>
+            <div class="card-text htxt">{{rating}}</div>
             <div v-show="description"><p class="desctxt" v-html="description"></p></div>
           </div>
           
@@ -98,8 +98,7 @@ export default {
             buttons: null,
             current: 0,
             total: 0,
-            isPlaying: false,
-            isRecording: this.replay.event.timermatch == 'full'
+            isPlaying: false
         }
     },
     methods: {
@@ -129,12 +128,22 @@ export default {
         });
     },
     computed: {
+        ev: function () {
+            // a replay without event (e.g. an old osd2web or another player) must not break the component
+            return (this.replay && this.replay.event) || {};
+        },
+        isRecording: function () {
+            return this.ev.timermatch == 'full';
+        },
+        isMediaplayer: function () {
+            return !!(this.replay && this.replay.mediaplayer);
+        },
         description: function () {
-            return this.replay.event.epg2vdr && this.replay.event.epg2vdr.longdescription ?
-                this.replay.event.epg2vdr.longdescription.replace(/\n/g, '<br />') :
-                this.replay.event.epg2vdr && this.replay.event.epg2vdr.shortdescription ?
-                this.replay.event.epg2vdr.shortdescription.replace(/\n/g, '<br />') :
-                this.replay.event.description ? this.replay.event.description.replace(/\n/g, '<br />') : '';
+            return this.ev.epg2vdr && this.ev.epg2vdr.longdescription ?
+                this.ev.epg2vdr.longdescription.replace(/\n/g, '<br />') :
+                this.ev.epg2vdr && this.ev.epg2vdr.shortdescription ?
+                this.ev.epg2vdr.shortdescription.replace(/\n/g, '<br />') :
+                this.ev.description ? this.ev.description.replace(/\n/g, '<br />') : '';
         },
         progress: function () {
             if (this.current >= 0) {
@@ -159,26 +168,26 @@ export default {
         },
         country_year: function() {
             var text = "";
-            if (!this.replay.event.epg2vdr)
+            if (!this.ev.epg2vdr)
                 return text;
-            if (this.replay.event.epg2vdr.category)
-                text += this.replay.event.epg2vdr.category;
-            if (this.replay.event.epg2vdr.genre)
-                text += " / " + this.replay.event.epg2vdr.genre
-            if (this.replay.event.epg2vdr.country)
-                text += " / " + this.replay.event.epg2vdr.country;
-            if (this.replay.event.epg2vdr.year)
-                text += " " + this.replay.event.epg2vdr.year;
+            if (this.ev.epg2vdr.category)
+                text += this.ev.epg2vdr.category;
+            if (this.ev.epg2vdr.genre)
+                text += " / " + this.ev.epg2vdr.genre
+            if (this.ev.epg2vdr.country)
+                text += " / " + this.ev.epg2vdr.country;
+            if (this.ev.epg2vdr.year)
+                text += " " + this.ev.epg2vdr.year;
             return text;
         },
         rating: function() {
             var text = "";
-            if (!this.replay.event.epg2vdr)
+            if (!this.ev.epg2vdr)
                 return text;
-            if (this.replay.event.epg2vdr.tipp)
-                text += this.replay.event.epg2vdr.tipp;
-            if (this.replay.event.epg2vdr.txtrating)
-                text += text.length > 0 ? " / " + this.replay.event.epg2vdr.txtrating : this.replay.event.epg2vdr.txtrating;
+            if (this.ev.epg2vdr.tipp)
+                text += this.ev.epg2vdr.tipp;
+            if (this.ev.epg2vdr.txtrating)
+                text += text.length > 0 ? " / " + this.ev.epg2vdr.txtrating : this.ev.epg2vdr.txtrating;
             return text;
         }
     },

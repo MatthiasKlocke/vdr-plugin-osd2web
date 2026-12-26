@@ -1,7 +1,7 @@
 <template>
   <div id="Actual">
     <div v-if="replay_active">
-      <o2w-replay :replay="replay"></o2w-replay>
+      <o2w-replay v-if="replay" :replay="replay"></o2w-replay>
     </div>
     <div v-else="">
       <div class="channel flexrow mt-1">
@@ -62,12 +62,20 @@ export default {
         });
         this.$root.$on("replay", (data) => {
             this.replay_active = data.active;
-            if (data.info) {
+
+            if (!data.active) {
+                this.replay = null;
+                return;
+            }
+
+            // only recordings have a channel (not e.g. the mediaplayer)
+
+            if (data.info && data.info.channelid) {
                 this.channel.channelid = data.info.channelid;
                 this.channel.channelname = data.info.channelname;
-                this.replay = data;
-            } else
-                this.replay = null;
+            }
+
+            this.replay = data;
         });
     },
     computed: {
